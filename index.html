@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f7f5ef" />
+  <meta name="description" content="Grind to 9 — build the vocabulary, confidence and precision for IELTS Band 9, one day at a time." />
+  <title>Grind to 9 — A vocabulary habit worth keeping</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#home" aria-label="Grind to 9 home">
+        <span class="brand-mark">9<span class="brand-dot">.</span></span>
+        <span class="brand-text">grind <em>to</em> nine<span class="brand-sub">THE WORD STUDIO</span></span>
+      </a>
+      <p class="sidebar-label">YOUR WORKSPACE</p>
+      <nav class="site-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-view="home"><span class="nav-icon">⌂</span><span>Overview</span></button>
+        <button class="nav-link" data-view="library"><span class="nav-icon">▦</span><span>Word library</span><span class="nav-count" id="nav-word-count">—</span></button>
+        <button class="nav-link" data-view="practice"><span class="nav-icon">✳</span><span>Practice arena</span></button>
+        <button class="nav-link" data-view="review"><span class="nav-icon">↗</span><span>Review queue</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="target-card"><span class="target-kicker">THE NORTH STAR</span><div class="target-number">9<span>.0</span></div><div class="target-name">IELTS overall band</div><div class="target-rule"></div><p>Not just a score. A command of the language.</p></div>
+        <p class="sidebar-foot">Made for the long game. <span>✳</span></p>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar"><div class="topbar-start"><span class="live-dot"></span><span>SMALL STEPS. SERIOUS PROGRESS.</span></div><div class="topbar-end"><span id="current-date">YOUR LEARNING SPACE</span><span class="topbar-avatar" title="Your personal word studio">9</span></div></header>
+      <main id="main" tabindex="-1">
+        <section class="view active" id="view-home">
+          <div class="hero">
+            <div class="hero-copy"><div class="eyebrow"><span class="eyebrow-dash"></span> YOUR ROAD TO BAND 9</div><h1>Make every<br />word <em>count.</em></h1><p>The best English isn't memorized. It's noticed, used, and remembered. Let's build that kind of vocabulary.</p><div class="hero-actions"><button class="btn btn-dark" data-action="start-practice">Start practicing <span>↗</span></button><button class="btn btn-outline" data-action="open-library">Explore words <span>→</span></button></div></div>
+            <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="hero-spark hero-spark-one">✳</div><div class="hero-spark hero-spark-two">✦</div><div class="hero-nine">9<span>.</span></div><span class="hero-art-label">FLUENCY, IN THE MAKING</span></div>
+          </div>
+          <div class="section-top"><div><div class="eyebrow muted">THE BIG PICTURE</div><h2>You've started something good.</h2></div><span class="section-aside">A word a day adds up.</span></div>
+          <div class="stats-grid">
+            <div class="stat-card"><span class="stat-label">WORDS IN YOUR WORLD <span>↗</span></span><strong id="stat-words">—</strong><div class="stat-caption">Collected in your library</div><div class="stat-bar"><span class="stat-fill fill-orange"></span></div></div>
+            <div class="stat-card"><span class="stat-label">WORDS MASTERED <span>✳</span></span><strong id="stat-mastered">0</strong><div class="stat-caption">Built through real practice</div><div class="stat-bar"><span class="stat-fill fill-green" id="mastery-bar"></span></div></div>
+            <div class="stat-card"><span class="stat-label">PRACTICE ACCURACY <span>◎</span></span><strong id="stat-accuracy">—</strong><div class="stat-caption" id="stat-answered">No answers yet. Let's change that.</div><div class="stat-bar"><span class="stat-fill fill-blue" id="accuracy-bar"></span></div></div>
+          </div>
+          <div class="content-grid">
+            <section class="panel latest-panel"><div class="panel-heading"><div><div class="eyebrow muted">FRESH OFF THE PRESS</div><h2>The latest drop</h2></div><span class="date-pill" id="latest-date">—</span></div><div id="latest-words" class="latest-words"><div class="loading">Gathering your words…</div></div><button class="text-link" data-action="open-library">See the full library <span>↗</span></button></section>
+            <div class="side-stack"><section class="practice-promo"><div class="eyebrow">THE PRACTICE ARENA</div><div class="promo-symbol">✳</div><h3>Less scrolling.<br /><em>More knowing.</em></h3><p>Challenge your recall with quick quizzes that actually stick.</p><button class="promo-button" data-action="start-practice">Let's play <span>↗</span></button></section><section class="quote-card"><span class="quote-mark">“</span><p>One word, used well, is worth a hundred merely recognized.</p><div class="quote-credit">YOUR DAILY REMINDER <span>✺</span></div></section></div>
+          </div>
+        </section>
+
+        <section class="view" id="view-library">
+          <div class="page-heading"><div class="eyebrow muted">THE COLLECTION</div><h1>Every word has <em>a place.</em></h1><p>Your growing archive, from the oddly specific to the academically precise.</p></div>
+          <div class="library-toolbar"><label class="search-wrap"><span>⌕</span><input id="search-input" type="search" placeholder="Search a word, meaning, or example…" aria-label="Search vocabulary" /></label><div class="filter-row" id="category-filters"><button class="filter active" data-filter="All">All words</button><button class="filter" data-filter="Everyday">Everyday</button><button class="filter" data-filter="Advanced">Advanced</button><button class="filter" data-filter="Expression">Expressions</button><button class="filter" data-filter="Saved">★ Saved</button></div></div>
+          <div class="library-meta"><span id="library-count">— words</span><span>Newest first ↓</span></div><div class="word-grid" id="library-grid"></div><div class="empty-state hidden" id="library-empty"><div>⌕</div><h3>No words found.</h3><p>Try a different search or category.</p></div>
+        </section>
+
+        <section class="view" id="view-practice">
+          <div class="page-heading"><div class="eyebrow muted">THE PRACTICE ARENA</div><h1>Prove you <em>know it.</em></h1><p>Recognition is easy. Recall is where the real learning begins.</p></div>
+          <div class="practice-layout"><div class="practice-main"><div id="quiz-setup" class="quiz-setup"><div class="eyebrow muted">CHOOSE YOUR CHALLENGE</div><h2>Pick your play.</h2><div class="mode-list"><button class="mode-card selected" data-mode="meaning"><span class="mode-glyph">A<span>→</span>B</span><span class="mode-body"><strong>Meaning match</strong><small>Choose the right definition.</small></span><span class="mode-check">✓</span></button><button class="mode-card" data-mode="cloze"><span class="mode-glyph">[···]</span><span class="mode-body"><strong>Context clues</strong><small>Complete the sentence naturally.</small></span><span class="mode-check">✓</span></button><button class="mode-card" data-mode="listening"><span class="mode-glyph">♫</span><span class="mode-body"><strong>Sound it out</strong><small>Listen and identify the word.</small></span><span class="mode-check">✓</span></button></div><label class="toggle-row"><input type="checkbox" id="due-only" /><span>Focus on words due for review <small id="due-info"></small></span></label><button class="btn btn-dark btn-wide" id="launch-quiz">Begin challenge <span>↗</span></button></div><div id="quiz-stage" class="quiz-stage hidden"></div><div id="quiz-results" class="quiz-results hidden"></div></div><aside class="practice-aside"><div class="aside-card dark"><span>✳ THE FORMULA</span><h3>Read.<br />Recall.<br /><em>Repeat.</em></h3><p>Getting something wrong isn't a setback. It's a signal about what to revisit.</p></div><div class="aside-card light"><span>01 / A LITTLE EVERY DAY</span><p>Short, focused sessions beat occasional marathon cramming.</p></div></aside></div>
+        </section>
+
+        <section class="view" id="view-review">
+          <div class="page-heading"><div class="eyebrow muted">YOUR PERSONAL REVISION PLAN</div><h1>Remember it <em>for real.</em></h1><p>Spaced review brings words back just before they slip away.</p></div><div class="review-summary"><div><span class="eyebrow">READY TO REVISIT</span><div class="review-large" id="due-count">—</div><p id="due-description">Loading your review queue…</p></div><button class="btn btn-dark" data-action="review-due">Review these words <span>↗</span></button></div><div class="panel"><div class="panel-heading"><div><div class="eyebrow muted">THE NEXT REP</div><h2>What's in your queue</h2></div></div><div id="review-list"></div></div><p class="review-footnote">Your practice history is saved in this browser. It won't sync between devices yet.</p>
+        </section>
+      </main>
+      <footer class="footer"><span>GRIND TO NINE © 2027</span><span>BUILD VOCABULARY. BUILD CONFIDENCE. <span class="footer-star">✳</span></span><a href="https://github.com/RyanNg1403/grind-to-9" target="_blank" rel="noopener noreferrer">VIEW SOURCE ↗</a></footer>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
