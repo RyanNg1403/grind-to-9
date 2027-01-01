@@ -961,3 +961,20 @@ dialog > .portrait {
     0 0 0 5px #69583b;
   margin-bottom: 20px;
 }
+
+.question-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#next-button {
+  margin-left: auto;
+}
+@media (max-width: 520px) {
+  .question-controls .btn {
+    flex: 1;
+    font-size: 12px;
+    padding: 11px 6px;
+  }
+}
