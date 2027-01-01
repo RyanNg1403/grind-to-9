@@ -57,3 +57,9 @@ No user login or external storage: practice state is saved in **your current bro
 ## Development status
 
 The site is a working first version. Automated daily GitHub commits are **not configured yet**, nor are scheduled vocabulary emails guaranteed. This avoids claiming reliable unattended permissions before they're validated.
+
+## Character progression
+
+Open the knight portrait in the header to view your progress. Each word awards one permanent point when it first reaches three mastery marks. Existing words at or above that threshold count automatically. Every three points grant a level. Armor changes automatically from Wanderer to Knight (3 points), Paladin (12), and Sunwarden (30). Missed reviews can reduce current mastery without costing character levels. Progress lives in the same browser storage as your review history.
+
+The pixel landscape and armor portraits are local WebP assets. Ambient embers and entrance animations respect the device’s reduced-motion setting.
