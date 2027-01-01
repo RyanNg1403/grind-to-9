@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#101014" />
+  <meta name="theme-color" content="#05060a" />
   <meta name="description" content="Grind to 9 — build the vocabulary, confidence and precision for IELTS Band 9, one day at a time." />
   <title>Grind to 9 — A vocabulary habit worth keeping</title>
-  <link rel="stylesheet" href="styles.css?v=10" />
-  <script defer src="app.js?v=10"></script>
+  <link rel="stylesheet" href="styles.css?v=11" />
+  <script defer src="app.js?v=11"></script>
 </head>
 <body>
 
@@ -15,31 +15,31 @@
 <div class="tools"><button id="search-open">Search words</button><button class="btn" id="due-open">Review</button></div></div></header>
 <main class="wrap">
 <section class="view active" id="view-home">
-<div class="hero"><canvas width="640" height="184" aria-hidden="true"></canvas><div class="intro"><div class="eyebrow">IELTS · BAND 9</div><h1 id="heading">Today’s words</h1><div id="daily-info"></div></div></div>
+<div class="hero"><canvas width="640" height="184" aria-hidden="true"></canvas><div class="intro"><h1 id="heading">Today’s words</h1><button class="btn primary" id="daily-quiz">Practice</button></div></div>
 <section aria-label="Lesson calendar" class="calendar">
 <div class="weekbar"><button id="prev" aria-label="Previous week">‹</button><strong id="period"></strong><button id="next" aria-label="Next week">›</button><span></span><button id="today">Today</button><button id="whole">Whole week</button></div>
 <div id="days"></div></section>
-<div class="section-top"><h2 id="latest-date"></h2><span class="rule"></span><button class="btn primary" id="daily-quiz">Practice</button></div>
+
 <div id="latest-words" class="word-grid"></div>
-<div class="stats"><div>Library <strong id="stat-words"></strong></div><div>Mastered <strong id="stat-mastered"></strong></div><div>Accuracy <strong id="stat-accuracy"></strong></div><button id="weekly-home">Practice this week →</button></div>
+<div class="stats"><div>Library <strong id="stat-words"></strong></div><div>Mastered <strong id="stat-mastered"></strong></div><div>Accuracy <strong id="stat-accuracy"></strong></div><button id="weekly-home">Weekly quiz →</button></div>
 </section>
-<section class="view" id="view-library"><button class="back" data-view="home">← Back to calendar</button><section class="view" id="view-library"><button class="back" data-view="home">← Back to calendar</button>
-          <div class="page-heading"><div class="eyebrow muted">ARCHIVE</div><h1>Word Library</h1><p>Your growing archive, from the oddly specific to the academically precise.</p></div>
+<section class="view" id="view-library"><button class="back" data-view="home">← Back to calendar</button>
+          <div class="page-heading"><h1>Word Library</h1></div>
           <div class="library-toolbar"><label class="search-wrap"><span>⌕</span><input id="search-input" type="search" placeholder="Search a word, meaning, or example…" aria-label="Search vocabulary" /></label><div class="filter-row" id="category-filters"><button class="filter active" data-filter="All">All words</button><button class="filter" data-filter="Everyday">Everyday</button><button class="filter" data-filter="Advanced">Advanced</button><button class="filter" data-filter="Expression">Expressions</button><button class="filter" data-filter="Saved">★ Saved</button></div></div>
           <div class="library-meta"><span id="library-count">— words</span><span>Newest first ↓</span></div><div class="word-grid" id="library-grid"></div><div class="empty-state hidden" id="library-empty"><div>⌕</div><h3>No words found.</h3><p>Try a different search or category.</p></div>
         </section>
 
         <section class="view" id="view-practice"><button class="back" data-view="home">← Back to calendar</button>
-          <div class="page-heading"><div class="eyebrow muted">TRAINING</div><h1>Practice Arena</h1><p>Recognition is easy. Recall is where the real learning begins.</p></div>
-          <div class="practice-layout"><div class="practice-main"><div id="quiz-setup" class="quiz-setup"><div class="eyebrow muted">CHOOSE YOUR CHALLENGE</div><h2>Select a trial</h2><div class="mode-list"><button class="mode-card selected" data-mode="meaning"><span class="mode-glyph">A<span>→</span>B</span><span class="mode-body"><strong>Meaning match</strong><small>Choose the right definition.</small></span><span class="mode-check">✓</span></button><button class="mode-card" data-mode="cloze"><span class="mode-glyph">[···]</span><span class="mode-body"><strong>Context clues</strong><small>Complete the sentence naturally.</small></span><span class="mode-check">✓</span></button><button class="mode-card" data-mode="listening"><span class="mode-glyph">♫</span><span class="mode-body"><strong>Sound it out</strong><small>Listen and identify the word.</small></span><span class="mode-check">✓</span></button></div><label class="toggle-row"><input type="checkbox" id="due-only" /><span>Focus on words due for review <small id="due-info"></small></span></label><button class="btn btn-dark btn-wide" id="launch-quiz">Begin challenge <span>↗</span></button></div><div id="quiz-stage" class="quiz-stage hidden"></div><div id="quiz-results" class="quiz-results hidden"></div></div><aside class="practice-aside"><div class="eyebrow">Weekly challenge</div><h2>Trial of recall</h2><p>Practice all words in your selected week.</p><button class="btn" id="weekly">Start weekly trial</button></aside></div>
+          <div class="page-heading"><h1>Practice</h1></div>
+          <div class="practice-layout"><div class="practice-main"><div id="quiz-setup" class="quiz-setup"><div class="mode-list"><button class="mode-card selected" data-mode="meaning"><span class="mode-glyph">A<span>→</span>B</span><span class="mode-body"><strong>Meaning match</strong><small>Choose the right definition.</small></span><span class="mode-check">✓</span></button><button class="mode-card" data-mode="cloze"><span class="mode-glyph">[···]</span><span class="mode-body"><strong>Context clues</strong><small>Complete the sentence naturally.</small></span><span class="mode-check">✓</span></button><button class="mode-card" data-mode="listening"><span class="mode-glyph">♫</span><span class="mode-body"><strong>Sound it out</strong><small>Listen and identify the word.</small></span><span class="mode-check">✓</span></button></div><label class="toggle-row"><input type="checkbox" id="due-only" /><span>Focus on words due for review <small id="due-info"></small></span></label><button class="btn btn-dark btn-wide" id="launch-quiz">Start quiz <span>↗</span></button></div><div id="quiz-stage" class="quiz-stage hidden"></div><div id="quiz-results" class="quiz-results hidden"></div></div><aside class="practice-aside"><button class="btn" id="weekly">Quiz this week</button></aside></div>
         </section>
 
         <section class="view" id="view-review"><button class="back" data-view="home">← Back to calendar</button>
-          <div class="page-heading"><div class="eyebrow muted">YOUR PERSONAL REVISION PLAN</div><h1>Review Queue</h1><p>Spaced review brings words back just before they slip away.</p></div><div class="review-summary"><div><span class="eyebrow">READY TO REVISIT</span><div class="review-large" id="due-count">—</div><p id="due-description">Loading your review queue…</p></div><button class="btn btn-dark" data-action="review-due">Review these words <span>↗</span></button></div><div class="panel"><div class="panel-heading"><div><div class="eyebrow muted">UP NEXT</div><h2>What's in your queue</h2></div></div><div id="review-list"></div></div><p class="review-footnote">Your practice history is saved in this browser. It won't sync between devices yet.</p>
+          <div class="page-heading"><h1>Review Queue</h1></div><div class="review-summary"><div><div class="review-large" id="due-count">—</div><p id="due-description">Loading your review queue…</p></div><button class="btn btn-dark" data-action="review-due">Review these words <span>↗</span></button></div><div class="panel"><div class="panel-heading"><div></div></div><div id="review-list"></div></div><p class="review-footnote">Progress is saved on this browser only.</p>
         </section>
       </main>
-<footer class="wrap"><span>Grind to 9</span><a href="https://github.com/RyanNg1403/grind-to-9">GitHub ↗</a></footer>
-<script src="landscape.js"></script>
+<footer class="wrap"><button data-action="start-practice">Practice modes</button><a href="https://github.com/RyanNg1403/grind-to-9">GitHub ↗</a></footer>
+<script src="landscape.js?v=11"></script>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
