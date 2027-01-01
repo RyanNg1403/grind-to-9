@@ -94,7 +94,35 @@ $("#whole").onclick=()=>selectDate(selected,!whole);
 $("#search-open").onclick=()=>{navigate("library");$("#search-input").focus()};
 $("#due-open").onclick=()=>navigate("review");
 $("#weekly-home").onclick=()=>startTrial("week");
-function wordCard(w){return `<article class="word-card ${w.category}"><div class="word-card-head"><span class="tag ${w.category}">${icon(w.category)}${w.category}</span><div class="card-buttons"><button class="speak-btn" data-speak="${w.id}" aria-label="Play pronunciation for ${safe(w.term)}" title="Play audio">${icon("sound")}</button><button class="save-btn ${state.saved.includes(w.id)?"saved":""}" data-save="${w.id}" aria-label="Save ${safe(w.term)} to favorites" aria-pressed="${state.saved.includes(w.id)}" title="Save word">${icon("save")}</button></div></div><h3>${safe(w.term)}</h3><div class="ipa">${safe(w.ipa)}</div><p>${safe(w.definition)}</p><blockquote>“${safe(w.example)}”${w.example2?`<div style="margin-top:8px">“${safe(w.example2)}”</div>`:""}</blockquote><div class="card-footer"><span class="marks" aria-label="${marks(w)} of 3 mastery marks">${[1,2,3].map(i=>`<i class="${i<=marks(w)?"lit":""}"></i>`).join("")}</span><span>${mastered(w)?"✓ Mastered":due(w)?"↻ Ready to review":"◷ Learning"}</span></div></article>`;}
+// Oxford groups idioms under headwords and numbers some parts of speech.
+const oxfordEntries = new Map([
+  ["wince", "wince_2"],
+  ["paper over the cracks", "paper-over"],
+  ["ride roughshod over", "roughshod#roughshod_idm_2"],
+  ["wring out", "wring"],
+  ["go out on a limb", "limb#limb_idm_1"],
+  ["pry open", "pry"],
+  ["get the short end of the stick", "stick_2#stick_idm_8"],
+  ["get the hang of", "hang_2#hang_idm_8"],
+  ["throw someone for a loop", "loop#loop_idm_3"],
+  ["snag", "snag_2"],
+  ["give someone the runaround", "runaround#runaround_idm_1"],
+  ["scuff", "scuff_2"],
+  ["take a rain check", "rain-check#raincheck_idm_1"],
+]);
+
+function oxfordLink(term) {
+  const key = term.trim().toLowerCase();
+  const search = key === "aerator" || key === "strike plate";
+  const slug = oxfordEntries.get(key) ?? encodeURIComponent(key.replace(/\s+/g, "-"));
+  const url = search
+    ? "https://www.oed.com/search/dictionary/?q=" + encodeURIComponent(key)
+    : "https://www.oxfordlearnersdictionaries.com/definition/english/" + slug;
+  const label = search ? "Search the Oxford English Dictionary for" : "Open Oxford Learner’s Dictionaries for";
+  return `<a class="oxford" href="${safe(url)}" target="_blank" rel="noopener noreferrer" title="${label} ${safe(term)} (new tab)">${safe(term)}<span aria-hidden="true">↗</span></a>`;
+}
+
+function wordCard(w){return `<article class="word-card ${w.category}"><div class="word-card-head"><span class="tag ${w.category}">${icon(w.category)}${w.category}</span><div class="card-buttons"><button class="speak-btn" data-speak="${w.id}" aria-label="Play pronunciation for ${safe(w.term)}" title="Play audio">${icon("sound")}</button><button class="save-btn ${state.saved.includes(w.id)?"saved":""}" data-save="${w.id}" aria-label="Save ${safe(w.term)} to favorites" aria-pressed="${state.saved.includes(w.id)}" title="Save word">${icon("save")}</button></div></div><h3>${oxfordLink(w.term)}</h3><div class="ipa">${safe(w.ipa)}</div><p>${safe(w.definition)}</p><blockquote>“${safe(w.example)}”${w.example2?`<div style="margin-top:8px">“${safe(w.example2)}”</div>`:""}</blockquote><div class="card-footer"><span class="marks" aria-label="${marks(w)} of 3 mastery marks">${[1,2,3].map(i=>`<i class="${i<=marks(w)?"lit":""}"></i>`).join("")}</span><span>${mastered(w)?"✓ Mastered":due(w)?"↻ Ready to review":"◷ Learning"}</span></div></article>`;}
 function renderLibrary(){let items=WORDS.filter(w=>(filter==="All"||filter===w.category||filter==="Saved"&&state.saved.includes(w.id))&&(!search||[w.term,w.definition,w.example,w.example2].join(" ").toLowerCase().includes(search.toLowerCase()))).reverse();$("#library-grid").innerHTML=items.map(wordCard).join("");$("#library-count").textContent=items.length+" words";$("#library-empty").classList.toggle("hidden",!!items.length);$$(".filter").forEach(el=>el.classList.toggle("active",el.dataset.filter===filter));}
 function renderReview(){let items=WORDS.filter(due);$("#due-count").textContent=items.length;$("#due-description").textContent=items.length?"words due":"All caught up.";$("#review-list").innerHTML=items.map(w=>`<div class="review-item"><div><strong>${safe(w.term)}</strong><small>${safe(w.definition)}</small></div><button class="speak-btn" data-speak="${w.id}" aria-label="Hear ${safe(w.term)}">▶</button></div>`).join("")||'<p>Nothing due. Explore the library for more words!</p>';$("#due-info").textContent=items.length+" due now";}
 function render(){renderStats();renderLatest();renderLibrary();renderReview();$("#due-number").textContent=WORDS.filter(due).length;}

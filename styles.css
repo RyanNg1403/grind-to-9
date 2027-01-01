@@ -862,3 +862,13 @@ footer button {
     margin-left: 0 !important;
   }
 }
+.oxford span {
+  margin-left: 0.4em;
+  font: 0.65em system-ui, sans-serif;
+  vertical-align: top;
+  color: var(--muted);
+}
+.oxford:hover span,
+.oxford:focus-visible span {
+  color: var(--gold);
+}
