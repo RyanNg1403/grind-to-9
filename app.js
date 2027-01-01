@@ -18,25 +18,83 @@ async function speak(word){try{const cached=window.__audioCache||(window.__audio
 function due(word){const p=state.progress[word.id];return !p||new Date(p.next||0)<=new Date();}
 function mastered(word){return (state.progress[word.id]?.level||0)>=3;}
 function record(word,correct){let p=state.progress[word.id]||{level:0};let level=correct?Math.min(5,p.level+1):Math.max(0,p.level-1);let days=[0,1,3,7,14,30][level];state.progress[word.id]={level,next:new Date(Date.now()+days*86400000).toISOString(),seen:Date.now()};state.total++;if(correct)state.correct++;persist();}
-function renderStats(){let n=WORDS.length,m=WORDS.filter(mastered).length,accuracy=state.total?Math.round(state.correct/state.total*100):0;$("#nav-word-count").textContent=n;$("#stat-words").textContent=n;$("#stat-mastered").textContent=m;$("#stat-accuracy").textContent=state.total?accuracy+"%":"—";$("#stat-answered").textContent=state.total?state.correct+" correct out of "+state.total+" attempts":"No answers yet. Let's change that.";$("#mastery-bar").style.width=m/n*100+"%";$("#accuracy-bar").style.width=accuracy+"%";$("#current-date").textContent=today().toUpperCase();}
-function renderLatest(){let date=latest();$("#latest-date").textContent=dayLabel(date);$("#latest-words").innerHTML=WORDS.filter(w=>w.date===date).map(w=>`<div class="latest-entry"><div class="latest-entry-text"><strong>${safe(w.term)}</strong><p>${safe(w.definition)}</p></div><span class="tag ${w.category}">${w.category}</span><button class="speak-btn" data-speak="${w.id}" title="Hear pronunciation" aria-label="Hear ${safe(w.term)}">♫</button></div>`).join("");}
-function wordCard(w){return `<article class="word-card"><div class="word-card-head"><span class="tag ${w.category}">${w.category}</span><div class="card-buttons"><button class="speak-btn" data-speak="${w.id}" aria-label="Play pronunciation for ${safe(w.term)}" title="Play audio">♫</button><button class="save-btn ${state.saved.includes(w.id)?"saved":""}" data-save="${w.id}" aria-label="Save ${safe(w.term)} to favorites" title="Save word">${state.saved.includes(w.id)?"★":"☆"}</button></div></div><h3>${safe(w.term)}</h3><div class="ipa">${safe(w.ipa)}</div><p>${safe(w.definition)}</p><blockquote>“${safe(w.example)}”</blockquote><div class="card-footer"><span>${dayLabel(w.date)}, ${w.date.slice(0,4)}</span><span>${mastered(w)?"✓ Mastered":due(w)?"↻ Ready to review":"◷ Learning"}</span></div></article>`;}
+function renderStats(){
+ $("#stat-words").textContent=WORDS.length;
+ $("#stat-mastered").textContent=WORDS.filter(mastered).length;
+ $("#stat-accuracy").textContent=state.total?Math.round(state.correct*100/state.total)+"%":"—";
+}
+const localDate=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Ho_Chi_Minh"}).format(new Date());
+const shift=(date,days)=>new Date(Date.parse(date+"T12:00Z")+days*86400000).toISOString().slice(0,10);
+const mondayOf=date=>shift(date,-((new Date(date+"T12:00Z").getUTCDay()+6)%7));
+let selected=localDate(),whole=false;
+const weekWords=()=>WORDS.filter(w=>w.date>=mondayOf(selected)&&w.date<=shift(mondayOf(selected),6));
+function renderLatest(){
+ const start=mondayOf(selected),end=shift(start,6),current=localDate(),week=weekWords(),words=whole?week:week.filter(w=>w.date===selected);
+ const range=dayLabel(start)+(start.slice(0,4)!==end.slice(0,4)?", "+start.slice(0,4):"")+" – "+dayLabel(end)+", "+end.slice(0,4);
+ $("#period").textContent=range;
+ $("#heading").textContent=whole?"Weekly review":selected===current?"Today’s words":dayLabel(selected)+" words";
+ $("#daily-info").textContent=words.length+" "+(whole?"words this week":"words · "+week.length+" this week");
+ $("#prev").disabled=start<=mondayOf(WORDS.map(w=>w.date).sort()[0]);
+ $("#next").disabled=start>=mondayOf(current);
+ $("#whole").textContent=whole?"Day view":"Whole week";
+ $("#whole").setAttribute("aria-pressed",whole);
+ $("#days").innerHTML=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((name,i)=>{
+ let d=shift(start,i),n=week.filter(w=>w.date===d).length;
+ return `<button data-date="${d}" aria-pressed="${!whole&&selected===d}" class="${d===current?'current':''}" ${d>current?'disabled':''}><span>${name}</span><b>${Number(d.slice(-2))}</b><small>${n?n+" words":"—"}</small></button>`
+ }).join("");
+ $("#latest-date").textContent=whole?"All lessons":new Date(selected+"T12:00Z").toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric",timeZone:"UTC"});
+ $("#daily-quiz").textContent=whole?"Quiz week":"Quiz day";
+ $("#daily-quiz").disabled=!words.length;
+ $("#weekly-home").disabled=$("#weekly").disabled=!week.length;
+ $("#latest-words").innerHTML=words.length?(whole?[...new Set(words.map(w=>w.date))].sort().map(d=>`<h3 class="group-date">${dayLabel(d)}</h3>`+words.filter(w=>w.date===d).map(wordCard).join("")).join(""):words.map(wordCard).join("")):`<div class="panel">No lesson published yet. <button class="text-link" id="jump">Open latest lesson →</button></div>`;
+ if(!words.length)$("#jump").onclick=()=>selectDate(latest());
+}
+function selectDate(d,all=false){selected=d;whole=all;renderLatest()}
+function moveWeek(step){
+ let start=shift(mondayOf(selected),step*7);
+ const dates=WORDS.map(w=>w.date).filter(d=>d>=start&&d<=shift(start,6)).sort();
+ selectDate(dates.at(-1)||start,whole)
+}
+$("#days").onclick=e=>{let btn=e.target.closest("[data-date]");if(btn)selectDate(btn.dataset.date)};
+$("#prev").onclick=()=>moveWeek(-1);
+$("#next").onclick=()=>moveWeek(1);
+$("#today").onclick=()=>selectDate(localDate());
+$("#whole").onclick=()=>selectDate(selected,!whole);
+$("#search-open").onclick=()=>{navigate("library");$("#search-input").focus()};
+$("#due-open").onclick=()=>navigate("review");
+$("#weekly-home").onclick=()=>startTrial("week");
+function wordCard(w){return `<article class="word-card ${w.category}"><div class="word-card-head"><span class="tag ${w.category}"><i></i>${w.category}</span><div class="card-buttons"><button class="speak-btn" data-speak="${w.id}" aria-label="Play pronunciation for ${safe(w.term)}" title="Play audio">▶</button><button class="save-btn ${state.saved.includes(w.id)?"saved":""}" data-save="${w.id}" aria-label="Save ${safe(w.term)} to favorites" title="Save word">${state.saved.includes(w.id)?"★":"☆"}</button></div></div><h3>${safe(w.term)}</h3><div class="ipa">${safe(w.ipa)}</div><p>${safe(w.definition)}</p><blockquote>“${safe(w.example)}”</blockquote><div class="card-footer"><span>${dayLabel(w.date)}, ${w.date.slice(0,4)}</span><span>${mastered(w)?"✓ Mastered":due(w)?"↻ Ready to review":"◷ Learning"}</span></div></article>`;}
 function renderLibrary(){let items=WORDS.filter(w=>(filter==="All"||filter===w.category||filter==="Saved"&&state.saved.includes(w.id))&&(!search||[w.term,w.definition,w.example].join(" ").toLowerCase().includes(search.toLowerCase()))).reverse();$("#library-grid").innerHTML=items.map(wordCard).join("");$("#library-count").textContent=items.length+" words";$("#library-empty").classList.toggle("hidden",!!items.length);$$(".filter").forEach(el=>el.classList.toggle("active",el.dataset.filter===filter));}
-function renderReview(){let items=WORDS.filter(due);$("#due-count").textContent=items.length;$("#due-description").textContent=items.length?"Words worth revisiting now. Your brain will thank you.":"You're all caught up. Come back tomorrow.";$("#review-list").innerHTML=items.slice(0,15).map(w=>`<div class="review-item"><div><strong>${safe(w.term)}</strong><small>${safe(w.definition)}</small></div><button class="speak-btn" data-speak="${w.id}" aria-label="Hear ${safe(w.term)}">♫</button></div>`).join("")||'<p>Nothing due. Explore the library for more words!</p>';$("#due-info").textContent=items.length+" due now";}
-function render(){renderStats();renderLatest();renderLibrary();renderReview();}
-function navigate(target){view=target;$$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+target));$$(".nav-link").forEach(n=>n.classList.toggle("active",n.dataset.view===target));location.hash=target;window.scrollTo({top:0,behavior:"smooth"});}
+function renderReview(){let items=WORDS.filter(due);$("#due-count").textContent=items.length;$("#due-description").textContent=items.length?"Words worth revisiting now. Your brain will thank you.":"You're all caught up. Come back tomorrow.";$("#review-list").innerHTML=items.map(w=>`<div class="review-item"><div><strong>${safe(w.term)}</strong><small>${safe(w.definition)}</small></div><button class="speak-btn" data-speak="${w.id}" aria-label="Hear ${safe(w.term)}">▶</button></div>`).join("")||'<p>Nothing due. Explore the library for more words!</p>';$("#due-info").textContent=items.length+" due now";}
+function render(){renderStats();renderLatest();renderLibrary();renderReview();$("#due-open").textContent="Review · "+WORDS.filter(due).length;}
+function navigate(target){view=target;if(target==="home")renderLatest();$$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+target));$$(".nav-link").forEach(n=>n.classList.toggle("active",n.dataset.view===target));location.hash=target;window.scrollTo({top:0,behavior:"smooth"});}
 function shuffle(arr){let copy=[...arr];for(let i=copy.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;}
 function optionsFor(w){return shuffle([w,...shuffle(WORDS.filter(x=>x.id!==w.id&&(mode!=="listening"||x.category===w.category))).slice(0,3)]);}
-function makeQuiz(){let pool=dueOnly?WORDS.filter(due):WORDS;if(pool.length<4){toast("Not enough words due; using the full library.");pool=WORDS;}quiz=shuffle(pool).slice(0,Math.min(10,pool.length));quizIndex=0;quizScore=0;$("#quiz-setup").classList.add("hidden");$("#quiz-results").classList.add("hidden");$("#quiz-stage").classList.remove("hidden");nextQuestion();}
+let scope="all";
+function startTrial(kind){
+ scope=kind;mode="meaning";$$(".mode-card").forEach(el=>el.classList.toggle("selected",el.dataset.mode===mode));dueOnly=false;$("#due-only").checked=false;navigate("practice");makeQuiz();
+}
+$("#daily-quiz").onclick=()=>startTrial(whole?"week":"day");
+$("#weekly").onclick=()=>startTrial("week");
+function makeQuiz(){
+ let pool=scope==="day"?WORDS.filter(w=>w.date===selected):scope==="week"?weekWords():dueOnly?WORDS.filter(due):WORDS;
+ if(!pool.length){resetQuiz();return toast("Nothing due right now.")}
+ quiz=shuffle(pool).slice(0,scope==="all"?10:pool.length);
+quizIndex=0;quizScore=0;$("#quiz-setup").classList.add("hidden");$("#quiz-results").classList.add("hidden");$("#quiz-stage").classList.remove("hidden");nextQuestion();}
 function questionText(w){if(mode==="meaning")return "What does “"+w.term+"” mean?";if(mode==="listening")return "Listen, then choose the word you heard.";return "Which word completes this example?";}
-function blankExample(w){let regex=new RegExp(w.term.replace(/[.*+?^$\{\}()|[\]\\]/g,"\\$&"),"i");let out=w.example.replace(regex,"________");if(out===w.example){let toks=w.term.split(" ");let first=toks[0];out=w.example.replace(new RegExp(first.replace(/[.*+?^$\{\}()|[\]\\]/g,"\\$&")+"\\w*","i"),"________");}return out===w.example?"Complete: "+w.definition+" → ________":out;}
-function nextQuestion(){if(quizIndex>=quiz.length)return results();quizAnswered=false;let w=quiz[quizIndex],opts=optionsFor(w);let header=mode==="cloze"?blankExample(w):questionText(w);$("#quiz-stage").innerHTML=`<div class="quiz-progress"><span>QUESTION ${quizIndex+1} / ${quiz.length}</span><span>${quizScore} CORRECT</span></div><div class="progress-track"><div class="progress-fill" style="width:${quizIndex/quiz.length*100}%"></div></div><div class="eyebrow muted">${mode==="listening"?"LISTEN CLOSELY":mode==="cloze"?"CONTEXT CLUES":"MEANING MATCH"}</div><h2 class="quiz-prompt">${safe(header)}</h2>${mode==="listening"?`<button class="btn btn-outline" data-speak="${w.id}" style="margin-bottom:20px">♫ Play pronunciation</button>`:""}<div class="quiz-options">${opts.map((o,i)=>`<button class="quiz-option" data-answer="${o.id}"><span class="option-key">${"ABCD"[i]}</span><span>${safe(mode==="meaning"?o.definition:o.term)}</span></button>`).join("")}</div><div id="feedback"></div><div class="quiz-actions"><button class="text-link" data-action="end-quiz">End session</button><button class="btn btn-dark hidden" id="next-button" data-action="next-question">${quizIndex===quiz.length-1?"See results":"Next question"} →</button></div>`;}
-function answer(id){if(quizAnswered)return;quizAnswered=true;let w=quiz[quizIndex],correct=Number(id)===w.id;if(correct)quizScore++;record(w,correct);$$(".quiz-option").forEach(o=>{o.disabled=true;if(Number(o.dataset.answer)===w.id)o.classList.add("correct");else if(Number(o.dataset.answer)===Number(id))o.classList.add("wrong");});$("#feedback").innerHTML=`<div class="quiz-feedback"><strong>${correct?"Exactly right! ✳":"Not quite — that's how we learn."}</strong><br>${safe(w.term)} — ${safe(w.definition)}<br><em>${safe(w.example)}</em></div>`;$("#next-button").classList.remove("hidden");renderStats();renderReview();}
+function blankExample(w){
+ const forms={3:"The loud feedback made me wince.",5:"A quick fix would only paper over the cracks.",8:"I tend to fidget during meetings.",9:"The authors delineate the limits of the study.",10:"The board cannot ride roughshod over staff concerns.",16:"Can you pry open the lid?",17:"These restrictions preclude further tests.",18:"Why do I always get the short end of the stick?",19:"The sudden movement made him flinch.",21:"It takes time to get the hang of skating.",24:"An unexpected bill can throw someone for a loop.",25:"Be careful or your sleeve might snag on that nail.",26:"Two other witnesses corroborate her story.",27:"It's frustrating when companies give someone the runaround."};
+ const line=forms[w.id]||w.example,i=line.toLowerCase().indexOf(w.term.toLowerCase());
+ return i<0?w.definition+" → ____":line.slice(0,i)+"____"+line.slice(i+w.term.length);
+}
+function nextQuestion(){if(quizIndex>=quiz.length)return results();quizAnswered=false;let w=quiz[quizIndex],opts=optionsFor(w);let header=mode==="cloze"?blankExample(w):questionText(w);$("#quiz-stage").innerHTML=`<div class="quiz-progress"><span>QUESTION ${quizIndex+1} / ${quiz.length}</span><span>${quizScore} CORRECT</span></div><div class="progress-track"><div class="progress-fill" style="width:${quizIndex/quiz.length*100}%"></div></div><div class="eyebrow muted">${mode==="listening"?"LISTEN CLOSELY":mode==="cloze"?"CONTEXT CLUES":"MEANING MATCH"}</div><h2 class="quiz-prompt">${safe(header)}</h2>${mode==="listening"?`<button class="btn btn-outline" data-speak="${w.id}" style="margin-bottom:20px">▶ Play pronunciation</button>`:""}<div class="quiz-options">${opts.map((o,i)=>`<button class="quiz-option" data-answer="${o.id}"><span class="option-key">${"ABCD"[i]}</span><span>${safe(mode==="meaning"?o.definition:o.term)}</span></button>`).join("")}</div><div id="feedback"></div><div class="quiz-actions"><button class="text-link" data-action="end-quiz">End session</button><button class="btn btn-dark hidden" id="next-button" data-action="next-question">${quizIndex===quiz.length-1?"See results":"Next question"} →</button></div>`;}
+function answer(id){if(quizAnswered)return;quizAnswered=true;let w=quiz[quizIndex],correct=Number(id)===w.id;if(correct)quizScore++;record(w,correct);$$(".quiz-option").forEach(o=>{o.disabled=true;if(Number(o.dataset.answer)===w.id)o.classList.add("correct");else if(Number(o.dataset.answer)===Number(id))o.classList.add("wrong");});$("#feedback").innerHTML=`<div class="quiz-feedback"><strong>${correct?"Exactly right! ✳":"Not quite — that's how we learn."}</strong><br>${safe(w.term)} — ${safe(w.definition)}<br><em>${safe(w.example)}</em></div>`;$("#next-button").classList.remove("hidden");render();}
 function results(){let percent=Math.round(100*quizScore/quiz.length);$("#quiz-stage").classList.add("hidden");$("#quiz-results").classList.remove("hidden");$("#quiz-results").innerHTML=`<div class="result-symbol">✳</div><div class="eyebrow muted" style="justify-content:center">SESSION COMPLETE</div><h2>Beautiful work.</h2><div class="result-score">${percent}%</div><p>You got ${quizScore} out of ${quiz.length} right.<br>Every attempt trains your recall. Come back for another round.</p><button class="btn btn-dark" data-action="retry-quiz">Play another round ↗</button><button class="btn btn-outline" data-action="finish-quiz" style="margin-left:8px">Back to modes</button>`;}
-function resetQuiz(){quiz=[];$("#quiz-setup").classList.remove("hidden");$("#quiz-stage").classList.add("hidden");$("#quiz-results").classList.add("hidden");}
+function resetQuiz(){scope="all";quiz=[];$("#quiz-setup").classList.remove("hidden");$("#quiz-stage").classList.add("hidden");$("#quiz-results").classList.add("hidden");}
 document.addEventListener("click",e=>{let speakButton=e.target.closest("[data-speak]");if(speakButton){let w=WORDS.find(x=>x.id===Number(speakButton.dataset.speak));if(w)speak(w.term);return;}let save=e.target.closest("[data-save]");if(save){let id=Number(save.dataset.save);state.saved=state.saved.includes(id)?state.saved.filter(x=>x!==id):[...state.saved,id];persist();renderLibrary();toast(state.saved.includes(id)?"Saved to your library":"Removed from saved");return;}let nav=e.target.closest("[data-view]");if(nav){navigate(nav.dataset.view);return;}let f=e.target.closest("[data-filter]");if(f){filter=f.dataset.filter;renderLibrary();return;}let selectedMode=e.target.closest("[data-mode]");if(selectedMode){mode=selectedMode.dataset.mode;$$(".mode-card").forEach(el=>el.classList.toggle("selected",el===selectedMode));return;}let option=e.target.closest("[data-answer]");if(option){answer(option.dataset.answer);return;}let action=e.target.closest("[data-action]")?.dataset.action;if(!action)return;if(action==="start-practice"){navigate("practice");resetQuiz();}else if(action==="open-library")navigate("library");else if(action==="review-due"){dueOnly=true;$("#due-only").checked=true;navigate("practice");resetQuiz();makeQuiz();}else if(action==="next-question"){quizIndex++;nextQuestion();}else if(action==="end-quiz"||action==="finish-quiz")resetQuiz();else if(action==="retry-quiz")makeQuiz();});
 $("#search-input").addEventListener("input",e=>{search=e.target.value;renderLibrary();});
 $("#due-only").addEventListener("change",e=>dueOnly=e.target.checked);
 $("#launch-quiz").addEventListener("click",()=>{dueOnly=$("#due-only").checked;makeQuiz();});
-window.addEventListener("hashchange",()=>{let h=location.hash.replace("#","");if(["home","library","practice","review"].includes(h)&&h!==view)navigate(h);});
-render();if(["home","library","practice","review"].includes(location.hash.slice(1)))navigate(location.hash.slice(1));
+window.addEventListener("hashchange",()=>{let h=location.hash.replace("#","");if(!h)h="home";if(["home","library","practice","review"].includes(h)&&h!==view)navigate(h);});
+navigate("home"===location.hash.slice(1)?"home":(["library","practice","review"].includes(location.hash.slice(1))?location.hash.slice(1):"home"));render();if(["home","library","practice","review"].includes(location.hash.slice(1)))navigate(location.hash.slice(1));
+
